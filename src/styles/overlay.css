@@ -1,0 +1,370 @@
+/* ============================================================
+   WHERE THE SIGNAL PRAYS — overlay styling
+   The React layer sits above the Phaser canvas. The body holds
+   #game (canvas) and #overlay (React). Crushed, lo-fi, reverent.
+   ============================================================ */
+
+:root {
+  --void: #02060a;
+  --void-2: #04101a;
+  --green: #6ff7b0;
+  --green-dim: #2f9e74;
+  --gold: #e7c15a;
+  --gold-dim: #8a6a1f;
+  --cyan: #7fe9ff;
+  --blood: #b8324a;
+  --bone: #d8e6e2;
+  --ink: #9fb3ad;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--void);
+  overflow: hidden;
+  color: var(--bone);
+  font-family: "Courier New", ui-monospace, monospace;
+  cursor: crosshair;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+#game canvas {
+  display: block;
+  margin: 0 auto;
+}
+
+/* React overlay container: full window, click-through by default. */
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+#overlay .ov-interactive {
+  pointer-events: auto;
+}
+
+/* ---- shared FX: grain + scanlines drawn over the overlay ---- */
+.ov-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.35) 0px,
+    rgba(0, 0, 0, 0.35) 1px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0) 3px
+  );
+}
+
+@keyframes ov-flicker {
+  0%, 100% { opacity: 0.92; }
+  7% { opacity: 0.78; }
+  9% { opacity: 0.95; }
+  41% { opacity: 0.85; }
+  43% { opacity: 0.98; }
+  73% { opacity: 0.8; }
+}
+
+@keyframes ov-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ov-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ov-glitch-shift {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-2px, 1px); }
+  40% { transform: translate(2px, -1px); }
+  60% { transform: translate(-1px, 0); }
+  80% { transform: translate(1px, 1px); }
+}
+
+/* ============================ LOADING ============================ */
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: radial-gradient(circle at 50% 40%, #07131c 0%, #02060a 70%, #000 100%);
+  pointer-events: auto;
+  animation: ov-flicker 6s infinite;
+  transition: opacity 900ms ease;
+}
+
+.loading.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading__sigil {
+  width: 86px;
+  height: 86px;
+  border: 2px solid var(--gold-dim);
+  border-radius: 50%;
+  position: relative;
+  animation: ov-glitch-shift 2.4s infinite steps(2);
+  box-shadow: 0 0 30px rgba(231, 193, 90, 0.25), inset 0 0 22px rgba(127, 233, 255, 0.18);
+}
+.loading__sigil::before,
+.loading__sigil::after {
+  content: "";
+  position: absolute;
+  background: var(--gold-dim);
+}
+.loading__sigil::before { left: 50%; top: 8%; width: 2px; height: 84%; transform: translateX(-50%); }
+.loading__sigil::after { top: 50%; left: 8%; height: 2px; width: 84%; transform: translateY(-50%); }
+
+.loading__title {
+  font-size: 13px;
+  letter-spacing: 0.5em;
+  color: var(--green-dim);
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(111, 247, 176, 0.4);
+}
+
+.loading__bar {
+  width: min(420px, 60vw);
+  height: 4px;
+  background: rgba(127, 233, 255, 0.12);
+  position: relative;
+  overflow: hidden;
+}
+.loading__bar > i {
+  position: absolute;
+  inset: 0 100% 0 0;
+  background: linear-gradient(90deg, var(--green-dim), var(--cyan));
+  transition: right 200ms linear;
+  box-shadow: 0 0 12px var(--cyan);
+}
+
+.loading__line {
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--ink);
+  opacity: 0.7;
+  min-height: 14px;
+  text-align: center;
+  max-width: 70vw;
+}
+
+/* ============================ SETTINGS ============================ */
+.settings {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(1, 4, 7, 0.82);
+  pointer-events: auto;
+  animation: ov-fade-in 240ms ease;
+}
+
+.settings__panel {
+  width: min(520px, 86vw);
+  border: 1px solid var(--gold-dim);
+  background: linear-gradient(180deg, rgba(7, 19, 28, 0.96), rgba(2, 6, 10, 0.98));
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), inset 0 0 40px rgba(127, 233, 255, 0.05);
+  padding: 30px 34px 26px;
+  position: relative;
+}
+
+.settings__panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.25) 0, rgba(0,0,0,0.25) 1px, transparent 2px, transparent 3px);
+  opacity: 0.5;
+}
+
+.settings__title {
+  margin: 0 0 22px;
+  font-size: 15px;
+  letter-spacing: 0.42em;
+  color: var(--gold);
+  text-transform: uppercase;
+  text-shadow: 0 0 10px rgba(231, 193, 90, 0.3);
+}
+
+.settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+  border-top: 1px solid rgba(159, 179, 173, 0.12);
+}
+.settings__row > label {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--bone);
+  text-transform: uppercase;
+}
+.settings__row small {
+  display: block;
+  color: var(--ink);
+  opacity: 0.6;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  margin-top: 3px;
+}
+
+.settings input[type="range"] {
+  width: 180px;
+  accent-color: var(--green-dim);
+  cursor: pointer;
+}
+
+.toggle {
+  appearance: none;
+  width: 52px;
+  height: 24px;
+  border: 1px solid var(--green-dim);
+  background: rgba(0, 0, 0, 0.5);
+  position: relative;
+  cursor: pointer;
+  outline: none;
+  transition: background 160ms;
+}
+.toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: var(--green-dim);
+  transition: transform 160ms, background 160ms;
+}
+.toggle:checked {
+  background: rgba(111, 247, 176, 0.18);
+}
+.toggle:checked::after {
+  transform: translateX(28px);
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+.settings__actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.btn {
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--green);
+  background: transparent;
+  border: 1px solid var(--green-dim);
+  padding: 10px 20px;
+  cursor: pointer;
+  transition: all 140ms;
+}
+.btn:hover {
+  background: rgba(111, 247, 176, 0.12);
+  box-shadow: 0 0 16px rgba(111, 247, 176, 0.3);
+  color: #fff;
+}
+.btn--ghost { color: var(--ink); border-color: rgba(159, 179, 173, 0.3); }
+.btn--ghost:hover { color: var(--bone); box-shadow: none; background: rgba(255,255,255,0.04); }
+
+/* ============================ ENDING CARD ============================ */
+.endcard {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 16vh;
+  text-align: center;
+  /* decorative flourish: clicks pass through to the Phaser "continue" choice */
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.32) 40%, rgba(0, 0, 0, 0) 66%);
+  animation: ov-fade-in 1400ms ease both;
+}
+
+.endcard__kicker {
+  font-size: 11px;
+  letter-spacing: 0.6em;
+  color: var(--ink);
+  text-transform: uppercase;
+  margin-bottom: 18px;
+  opacity: 0.8;
+}
+
+.endcard__name {
+  font-size: clamp(40px, 8vw, 96px);
+  letter-spacing: 0.16em;
+  margin: 0;
+  text-transform: uppercase;
+  font-weight: 700;
+  animation: ov-glitch-shift 5s infinite steps(3);
+}
+.endcard--mercy .endcard__name { color: var(--gold); text-shadow: 0 0 30px rgba(231,193,90,0.5); }
+.endcard--truth .endcard__name { color: var(--cyan); text-shadow: 0 0 30px rgba(127,233,255,0.5); }
+.endcard--godhead .endcard__name { color: var(--bone); text-shadow: 0 0 34px rgba(216,230,226,0.6); }
+
+.endcard__line {
+  margin-top: 26px;
+  max-width: 640px;
+  font-size: 14px;
+  line-height: 1.9;
+  letter-spacing: 0.06em;
+  color: var(--bone);
+  opacity: 0.86;
+  animation: ov-rise 1800ms ease both;
+  animation-delay: 700ms;
+}
+
+.endcard__hint {
+  margin-top: 44px;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--ink);
+  text-transform: uppercase;
+  animation: ov-flicker 3s infinite;
+  animation-delay: 2600ms;
+}
+
+/* reduce-motion calms the overlay animations too */
+.reduce-motion .loading,
+.reduce-motion .loading__sigil,
+.reduce-motion .endcard,
+.reduce-motion .endcard__name,
+.reduce-motion .endcard__line,
+.reduce-motion .endcard__hint,
+.reduce-motion .settings {
+  animation: none !important;
+}
+.reduce-motion .ov-fx { opacity: 0.25; }

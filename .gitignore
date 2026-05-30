@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.local
+*.log
+.DS_Store
+# Generated assets are produced by the asset pipeline; keep the dir, ignore output.
+public/assets/img/*.png
+public/assets/audio/*.wav
+public/assets/audio/*.mp3
+!public/assets/img/.gitkeep
+!public/assets/audio/.gitkeep

@@ -1,0 +1,33 @@
+{
+  "name": "where-the-signal-prays",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "WHERE THE SIGNAL PRAYS — an art-horror point-and-click",
+  "scripts": {
+    "generate": "tsx scripts/generate-assets.ts",
+    "generate:force": "tsx scripts/generate-assets.ts --force",
+    "generate:placeholder": "tsx scripts/generate-assets.ts --placeholder",
+    "dev": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck:scripts": "tsc --noEmit -p tsconfig.node.json",
+    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "phaser": "^3.88.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "dotenv": "^16.4.7",
+    "sharp": "^0.33.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^5.4.11"
+  }
+}
